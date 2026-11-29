@@ -61,7 +61,7 @@ if (WIN32)
     list(APPEND AUVIO_SOURCES packaging/windows/auvio.rc)
 endif()
 
-add_executable(AUVIO WIN32 ${AUVIO_SOURCES} resources.qrc)
+add_executable(AUVIO ${AUVIO_SOURCES} resources.qrc) # TEMP: WIN32 removed for console debug output
 
 target_include_directories(AUVIO PRIVATE
     src/core
