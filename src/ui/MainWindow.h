@@ -24,9 +24,6 @@ public:
 protected:
     void resizeEvent(QResizeEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
-#ifdef _WIN32
-    bool nativeEvent(const QByteArray& eventType, void* message, qintptr* result) override;
-#endif
 
 private slots:
     void onOpenFile();
@@ -36,8 +33,6 @@ private slots:
     void onFrameReady(QImage image);
     void onPositionTimer();
     void onInactivityTimeout();
-    void onMinimize();
-    void onMaximizeRestore();
     void onOpenSettings();
 
 signals:
@@ -52,12 +47,12 @@ private:
 
     std::unique_ptr<PlaybackController> m_controller;
 
-    QWidget* m_central = nullptr;
-    TitleBar* m_titleBar = nullptr;
-    QLabel* m_videoLabel = nullptr;
-    PlayerControls* m_controls = nullptr;
-    QTimer* m_positionTimer = nullptr;
-    QTimer* m_inactivityTimer = nullptr;
+    QWidget* m_central;
+    TitleBar* m_titleBar;
+    QLabel* m_videoLabel;
+    PlayerControls* m_controls;
+    QTimer* m_positionTimer;
+    QTimer* m_inactivityTimer;
 
     bool m_controlsVisible = true;
 };

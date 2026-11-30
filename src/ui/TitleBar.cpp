@@ -11,12 +11,12 @@ namespace auvio {
 
 namespace {
 
-enum class Glyph { Folder, Settings, Minimize, Maximize, Close };
+enum class Glyph { Folder, Settings };
 
 class IconButton : public QPushButton {
 public:
     IconButton(Glyph glyph, QWidget* parent) : QPushButton(parent), m_glyph(glyph) {
-        setFixedSize(46, 40);
+        setFixedSize(40, 32);
         setFlat(true);
         setCursor(Qt::PointingHandCursor);
         setAttribute(Qt::WA_Hover, true);
@@ -38,32 +38,17 @@ protected:
         painter.setRenderHint(QPainter::Antialiasing);
 
         if (underMouse()) {
-            const QColor hoverColor = (m_glyph == Glyph::Close)
-                ? QColor(232, 17, 35)
-                : QColor(255, 255, 255, 28);
-            painter.fillRect(rect(), hoverColor);
+            painter.fillRect(rect(), QColor(255, 255, 255, 28));
         }
 
-        QPen pen(underMouse() && m_glyph == Glyph::Close ? Qt::white : QColor(210, 210, 210));
+        QPen pen(QColor(210, 210, 210));
         pen.setWidthF(1.3);
         painter.setPen(pen);
         painter.setBrush(Qt::NoBrush);
 
         const QPointF c = rect().center();
-        constexpr qreal s = 5.0;
 
-        switch (m_glyph) {
-        case Glyph::Minimize:
-            painter.drawLine(QPointF(c.x() - s, c.y()), QPointF(c.x() + s, c.y()));
-            break;
-        case Glyph::Maximize:
-            painter.drawRect(QRectF(c.x() - s, c.y() - s, s * 2, s * 2));
-            break;
-        case Glyph::Close:
-            painter.drawLine(QPointF(c.x() - s, c.y() - s), QPointF(c.x() + s, c.y() + s));
-            painter.drawLine(QPointF(c.x() - s, c.y() + s), QPointF(c.x() + s, c.y() - s));
-            break;
-        case Glyph::Folder: {
+        if (m_glyph == Glyph::Folder) {
             QPainterPath path;
             path.moveTo(c.x() - 7, c.y() - 3);
             path.lineTo(c.x() - 3, c.y() - 3);
@@ -73,12 +58,9 @@ protected:
             path.lineTo(c.x() - 7, c.y() + 5);
             path.closeSubpath();
             painter.drawPath(path);
-            break;
-        }
-        case Glyph::Settings:
+        } else {
             painter.drawEllipse(c, 5.5, 5.5);
             painter.drawEllipse(c, 1.8, 1.8);
-            break;
         }
     }
 
@@ -107,7 +89,7 @@ TitleBar::TitleBar(QWidget* parent) : QWidget(parent) {
     m_settingsButton->setToolTip("Settings");
 
     auto* layout = new QHBoxLayout(this);
-    layout->setContentsMargins(14, 0, 0, 0);
+    layout->setContentsMargins(14, 0, 14, 0);
     layout->setSpacing(0);
     layout->addWidget(m_iconLabel);
     layout->addSpacing(10);
@@ -118,45 +100,10 @@ TitleBar::TitleBar(QWidget* parent) : QWidget(parent) {
 
     connect(m_fileButton, &QPushButton::clicked, this, &TitleBar::openFileRequested);
     connect(m_settingsButton, &QPushButton::clicked, this, &TitleBar::openSettingsRequested);
-
-#ifdef _WIN32
-    m_minimizeButton = new IconButton(Glyph::Minimize, this);
-    m_minimizeButton->setToolTip("Minimize");
-
-    m_maximizeButton = new IconButton(Glyph::Maximize, this);
-    m_maximizeButton->setToolTip("Maximize");
-
-    m_closeButton = new IconButton(Glyph::Close, this);
-    m_closeButton->setObjectName("titleBarCloseButton");
-    m_closeButton->setToolTip("Close");
-
-    layout->addSpacing(14);
-    layout->addWidget(m_minimizeButton);
-    layout->addWidget(m_maximizeButton);
-    layout->addWidget(m_closeButton);
-
-    connect(m_minimizeButton, &QPushButton::clicked, this, &TitleBar::minimizeRequested);
-    connect(m_maximizeButton, &QPushButton::clicked, this, &TitleBar::maximizeRestoreRequested);
-    connect(m_closeButton, &QPushButton::clicked, this, &TitleBar::closeRequested);
-#endif
 }
 
 void TitleBar::setTitleText(const QString& text) {
     m_titleLabel->setText(text);
-}
-
-void TitleBar::setMaximized(bool maximized) {
-    if (m_maximizeButton) {
-        m_maximizeButton->setToolTip(maximized ? "Restore" : "Maximize");
-    }
-}
-
-std::vector<QRect> TitleBar::buttonRects() const {
-    std::vector<QRect> rects{m_fileButton->geometry(), m_settingsButton->geometry()};
-    if (m_minimizeButton) rects.push_back(m_minimizeButton->geometry());
-    if (m_maximizeButton) rects.push_back(m_maximizeButton->geometry());
-    if (m_closeButton) rects.push_back(m_closeButton->geometry());
-    return rects;
 }
 
 }
