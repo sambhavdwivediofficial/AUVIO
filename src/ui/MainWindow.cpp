@@ -12,14 +12,9 @@
 #include <QPropertyAnimation>
 #include <QEvent>
 
-#ifdef _WIN32
-#include "NativeWindowFrame_Win.h"
-#endif
-
 namespace auvio {
 
 namespace {
-constexpr int kResizeMargin = 6;
 constexpr int kInactivityMs = 2000;
 constexpr int kAnimationMs = 200;
 }
@@ -42,7 +37,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     m_titleBar = new TitleBar(m_central);
     m_titleBar->setMouseTracking(true);
-    m_titleBar->installEventFilter(this);
 
     m_controls = new PlayerControls(m_central);
     m_controls->setObjectName("playerControlsPanel");
@@ -58,9 +52,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     connect(m_titleBar, &TitleBar::openFileRequested, this, &MainWindow::onOpenFile);
     connect(m_titleBar, &TitleBar::openSettingsRequested, this, &MainWindow::onOpenSettings);
-    connect(m_titleBar, &TitleBar::minimizeRequested, this, &MainWindow::onMinimize);
-    connect(m_titleBar, &TitleBar::maximizeRestoreRequested, this, &MainWindow::onMaximizeRestore);
-    connect(m_titleBar, &TitleBar::closeRequested, this, &QWidget::close);
 
     connect(m_controls, &PlayerControls::playPauseClicked, this, &MainWindow::onPlayPauseClicked);
     connect(m_controls, &PlayerControls::seekRequested, this, &MainWindow::onSeekRequested);
@@ -77,11 +68,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     resize(1100, 680);
     setWindowTitle("AUVIO");
-
-#ifdef _WIN32
-    winId(); // forces the native window to exist before we touch it
-    NativeWindowFrame::enable(windowHandle());
-#endif
 
     m_titleBar->raise();
     m_controls->raise();
@@ -111,19 +97,6 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
     }
     return QMainWindow::eventFilter(watched, event);
 }
-
-#ifdef _WIN32
-bool MainWindow::nativeEvent(const QByteArray& eventType, void* message, qintptr* result) {
-    if (eventType == "windows_generic_MSG" && windowHandle() && m_titleBar) {
-        if (NativeWindowFrame::handleNativeEvent(
-                windowHandle(), message, result,
-                m_titleBar->geometry(), m_titleBar->buttonRects(), kResizeMargin)) {
-            return true;
-        }
-    }
-    return QMainWindow::nativeEvent(eventType, message, result);
-}
-#endif
 
 void MainWindow::resetInactivityTimer() {
     if (!m_controlsVisible) {
@@ -210,20 +183,6 @@ void MainWindow::onFrameReady(QImage image) {
 
 void MainWindow::onPositionTimer() {
     m_controls->setPosition(m_controller->positionSeconds(), m_controller->durationSeconds());
-}
-
-void MainWindow::onMinimize() {
-    showMinimized();
-}
-
-void MainWindow::onMaximizeRestore() {
-    if (isMaximized()) {
-        showNormal();
-        m_titleBar->setMaximized(false);
-    } else {
-        showMaximized();
-        m_titleBar->setMaximized(true);
-    }
 }
 
 }
