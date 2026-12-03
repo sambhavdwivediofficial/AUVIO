@@ -11,7 +11,6 @@ class QTimer;
 
 namespace auvio {
 
-class TitleBar;
 class PlayerControls;
 
 class MainWindow : public QMainWindow {
@@ -48,7 +47,6 @@ private:
     std::unique_ptr<PlaybackController> m_controller;
 
     QWidget* m_central;
-    TitleBar* m_titleBar;
     QLabel* m_videoLabel;
     PlayerControls* m_controls;
     QTimer* m_positionTimer;
