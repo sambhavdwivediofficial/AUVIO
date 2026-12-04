@@ -1,5 +1,4 @@
 #include "MainWindow.h"
-#include "TitleBar.h"
 #include "PlayerControls.h"
 #include "SettingsDialog.h"
 #include "Logger.h"
@@ -35,9 +34,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_videoLabel->setMouseTracking(true);
     m_videoLabel->installEventFilter(this);
 
-    m_titleBar = new TitleBar(m_central);
-    m_titleBar->setMouseTracking(true);
-
     m_controls = new PlayerControls(m_central);
     m_controls->setObjectName("playerControlsPanel");
     m_controls->setMouseTracking(true);
@@ -50,12 +46,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_inactivityTimer->setInterval(kInactivityMs);
     m_inactivityTimer->setSingleShot(true);
 
-    connect(m_titleBar, &TitleBar::openFileRequested, this, &MainWindow::onOpenFile);
-    connect(m_titleBar, &TitleBar::openSettingsRequested, this, &MainWindow::onOpenSettings);
-
     connect(m_controls, &PlayerControls::playPauseClicked, this, &MainWindow::onPlayPauseClicked);
     connect(m_controls, &PlayerControls::seekRequested, this, &MainWindow::onSeekRequested);
     connect(m_controls, &PlayerControls::volumeChanged, this, &MainWindow::onVolumeChanged);
+    connect(m_controls, &PlayerControls::openFileRequested, this, &MainWindow::onOpenFile);
+    connect(m_controls, &PlayerControls::openSettingsRequested, this, &MainWindow::onOpenSettings);
     connect(m_positionTimer, &QTimer::timeout, this, &MainWindow::onPositionTimer);
     connect(m_inactivityTimer, &QTimer::timeout, this, &MainWindow::onInactivityTimeout);
     connect(this, &MainWindow::frameReady, this, &MainWindow::onFrameReady);
@@ -69,7 +64,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     resize(1100, 680);
     setWindowTitle("AUVIO");
 
-    m_titleBar->raise();
     m_controls->raise();
     resetInactivityTimer();
 }
@@ -84,8 +78,6 @@ void MainWindow::resizeEvent(QResizeEvent* event) {
 
 void MainWindow::repositionOverlays() {
     const QRect area = m_central->rect();
-    m_titleBar->setGeometry(area.x(), area.y(), area.width(), m_titleBar->height());
-
     const int controlsHeight = m_controls->sizeHint().height();
     const int controlsY = m_controlsVisible ? (area.bottom() - controlsHeight + 1) : (area.bottom() + 1);
     m_controls->setGeometry(area.x(), controlsY, area.width(), controlsHeight);
@@ -151,7 +143,6 @@ void MainWindow::openPath(const QString& path) {
         m_positionTimer->start();
 
         const QString title = QFileInfo(path).completeBaseName();
-        m_titleBar->setTitleText(title + "   —   AUVIO");
         setWindowTitle(title + " - AUVIO");
     } else {
         AUVIO_LOG_ERROR << "Failed to open: " << path.toStdString();
