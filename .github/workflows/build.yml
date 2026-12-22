@@ -84,6 +84,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build pkg-config autoconf autoconf-archive automake libtool nasm
+          which ninja
+          ninja --version
 
       - name: Bootstrap vcpkg
         run: |
@@ -100,6 +102,14 @@ jobs:
         env:
           VCPKG_ROOT: ${{ github.workspace }}/vcpkg
         run: cmake --preset linux-release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+
+      - name: Upload vcpkg log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-vcpkg-manifest-log
+          path: build/linux-release/vcpkg-manifest-install.log
+          if-no-files-found: ignore
 
       - name: Build
         run: cmake --build --preset linux-release

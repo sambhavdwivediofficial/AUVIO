@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "dependencies": [
     "ffmpeg",
-    "sdl2"
+    {
+      "name": "sdl2",
+      "default-features": false
+    }
   ],
   "features": {
     "tests": {
